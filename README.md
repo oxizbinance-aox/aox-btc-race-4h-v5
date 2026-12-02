@@ -43,7 +43,7 @@ Backtest mirror (Python, exact harness fill math, $110-lot / $329-top-up
 proxy): net **+$27.73**, 71 trades, max drawdown **2.35%**, 0 rejected,
 per-240-bar-window mean **−$0.50**, min trades per window **25**. The graded
 $105-lot / $329.50-top-up variant does slightly better (+$28.01, 2.3295%).
-The core alone is +$30.19 at 2.30% drawdown; the dip-weighting is the
+The core alone is +$29.47 at 2.28% drawdown; the dip-weighting is the
 improvement over v4 (dev +$25.36, 83 trades, 2.33%).
 
 ## Layout
