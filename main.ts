@@ -4,13 +4,13 @@
 // fill math; the core reproduces v4's core net to the cent):
 //   CORE — a small first core plus two big dip-buy top-ups, all held to the end:
 //     * core1 $225 at the first bar >= 31 with RSI(14) < 50 and turning up.
-//     * top-up $332 when the price is >= 50 bps under EMA(30), RSI(14) < 50 and
+//     * top-up $329.50 when the price is >= 50 bps under EMA(30), RSI(14) < 50 and
 //       turning up; the first top-up needs >= 60 bars after core1 fills, the
 //       second >= 30 bars after the first top-up fills; at most 2 top-ups.
 //     * Dip-weighting (small core1, big top-ups) lowers the blended entry vs v4
 //       ($475/$200/$200) and lifts dev net from +$24.63 (core) to +$30.19
-//       core-only; the full bot grades at +$28.61 net, 2.29% max drawdown.
-//   SCALPS — $110 lots, max 2 slots, mean-reversion exits:
+//       core-only; the full bot grades at +$28.01 net, 2.3295% max drawdown.
+//   SCALPS — $105 lots, max 2 slots, mean-reversion exits:
 //     * Entry: close above SMA(30), RSI turning up; RSI < 50 once a top-up has
 //       filled (strict), uncapped before any top-up (loose, keeps the fill
 //       count up in fresh windows). One fill per slot per 15 bars (pace).
@@ -32,8 +32,8 @@ const SYMBOL = 'CBBTC';
 const START_USDC = 1_000_000_000n; // $1,000 starting capital, quote units
 const MIN_NOTIONAL = 100_000_000n; // $100 minimum buy
 const CORE1_NOTIONAL = 225_000_000n; // $225 first core
-const TOP_NOTIONAL = 332_000_000n; // $332 per dip-buy top-up
-const SCALP_NOTIONAL = 110_000_000n; // $110 per scalp lot
+const TOP_NOTIONAL = 329_500_000n; // $329.50 per dip-buy top-up
+const SCALP_NOTIONAL = 105_000_000n; // $105 per scalp lot
 const MAX_SLIPPAGE_BPS = 1000;
 const MAX_SCALP_SLOTS = 2;
 const PACE_BARS = 15; // one fill per slot per 15 bars (12 bars x 1.2, integer)
