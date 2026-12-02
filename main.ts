@@ -3,18 +3,21 @@
 // Design (backtested on the 1,440-bar dev window, Python mirror of the harness
 // fill math; the core reproduces v4's core net to the cent):
 //   CORE — a small first core plus two big dip-buy top-ups, all held to the end:
-//     * core1 $300 at the first bar >= 31 with RSI(14) < 50 and turning up.
-//     * top-up $290 when the price is >= 50 bps under EMA(30), RSI(14) < 50 and
+//     * core1 $225 at the first bar >= 31 with RSI(14) < 50 and turning up.
+//     * top-up $332 when the price is >= 50 bps under EMA(30), RSI(14) < 50 and
 //       turning up; the first top-up needs >= 60 bars after core1 fills, the
 //       second >= 30 bars after the first top-up fills; at most 2 top-ups.
 //     * Dip-weighting (small core1, big top-ups) lowers the blended entry vs v4
-//       ($475/$200/$200) and lifts dev net from +$24.63 (core) to +$28.10.
+//       ($475/$200/$200) and lifts dev net from +$24.63 (core) to +$30.19
+//       core-only; the full bot grades at +$28.61 net, 2.29% max drawdown.
 //   SCALPS — $110 lots, max 2 slots, mean-reversion exits:
 //     * Entry: close above SMA(30), RSI turning up; RSI < 50 once a top-up has
 //       filled (strict), uncapped before any top-up (loose, keeps the fill
 //       count up in fresh windows). One fill per slot per 15 bars (pace).
 //     * Exit: take-profit +25 bps / stop-loss -35 bps on the bar's high/low,
-//       or a 25-bar time stop. Lots are sold whole at the next open.
+//       or a 30-bar time stop. Lots are sold whole at the next open.
+//       (A 30-bar hold beats 25: +$0.72 net and +$0.05 window mean in the
+//       backtest, at the same 25-trade window floor.)
 //   SAFETY — hard stop: if drawdown from the equity peak exceeds 8%, flatten
 //     everything and stop trading. Deterministic: no clock, no environment,
 //     no randomness; every decision is a pure function of the bars seen.
@@ -28,15 +31,15 @@ import type { BarsState, Batch, OrderInput } from './vendor/makefun-bars.ts';
 const SYMBOL = 'CBBTC';
 const START_USDC = 1_000_000_000n; // $1,000 starting capital, quote units
 const MIN_NOTIONAL = 100_000_000n; // $100 minimum buy
-const CORE1_NOTIONAL = 300_000_000n; // $300 first core
-const TOP_NOTIONAL = 290_000_000n; // $290 per dip-buy top-up
+const CORE1_NOTIONAL = 225_000_000n; // $225 first core
+const TOP_NOTIONAL = 332_000_000n; // $332 per dip-buy top-up
 const SCALP_NOTIONAL = 110_000_000n; // $110 per scalp lot
 const MAX_SLIPPAGE_BPS = 1000;
 const MAX_SCALP_SLOTS = 2;
 const PACE_BARS = 15; // one fill per slot per 15 bars (12 bars x 1.2, integer)
 const SCALP_TP_BPS = 25n;
 const SCALP_SL_BPS = 35n;
-const SCALP_HOLD_BARS = 25;
+const SCALP_HOLD_BARS = 30;
 const CORE_MIN_BAR = 31;
 const TOP_DIP_BPS = 50; // top-up needs >= 50 bps under EMA(30)
 const TOP_GAP_FIRST = 60; // first top-up >= 60 bars after core1 fills
